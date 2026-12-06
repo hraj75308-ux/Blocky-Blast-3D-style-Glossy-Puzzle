@@ -486,7 +486,7 @@
 
       <div>
         <div class="game-title">BLOCKY BLAST</div>
-        <div class="game-subtitle">Line preview • Combo blast • High score chase</div>
+        <div class="game-subtitle">Any color fills lines • Combo blast • High score chase</div>
       </div>
 
       <button id="start-play-btn" class="play-cta">PLAY</button>
@@ -532,7 +532,7 @@
 
   <script>
     const GRID_SIZE = 8;
-    const SAVE_KEY = "blocky_blast_puzzle_v3";
+    const SAVE_KEY = "blocky_blast_puzzle_v4";
 
     const PALETTES = [
       { bg: "linear-gradient(145deg, #4dabf7, #1c7ed6)", spark: "#74c0fc" },
@@ -557,6 +557,18 @@
       [[0, 1, 1], [1, 1, 0]],
       [[1, 1, 1, 1]],
       [[1], [1], [1], [1]]
+    ];
+
+    // Starter pattern with mixed colors already on the board so lines can be completed right away
+    const STARTER_LAYOUT = [
+      [0, 0, 0, 2, 1, 0, 0, 0],
+      [0, 0, 4, 2, 1, 5, 0, 0],
+      [0, 3, 4, 2, 1, 5, 0, 0],
+      [0, 3, 4, 0, 1, 5, 2, 0],
+      [1, 3, 0, 2, 0, 5, 2, 4],
+      [1, 0, 4, 2, 3, 0, 2, 4],
+      [0, 2, 4, 2, 3, 1, 0, 4],
+      [0, 0, 0, 0, 3, 1, 5, 0]
     ];
 
     let state = {
@@ -714,6 +726,15 @@
         rowCells.push(div);
       }
       cellEls.push(rowCells);
+    }
+
+    function createStarterBoard() {
+      return STARTER_LAYOUT.map((row) =>
+        row.map((cell) => {
+          if (!cell) return null;
+          return (cell - 1 + Math.floor(Math.random() * 2)) % PALETTES.length;
+        })
+      );
     }
 
     function saveProgress() {
@@ -1090,7 +1111,7 @@
 
     function restartGame() {
       goModal.classList.remove("open");
-      state.board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+      state.board = createStarterBoard();
       state.tray = [randomPiece(), randomPiece(), randomPiece()];
       state.score = 0;
       state.combo = 0;
