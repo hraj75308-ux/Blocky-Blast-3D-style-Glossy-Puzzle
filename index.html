@@ -213,7 +213,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .top-bar {
@@ -287,6 +287,56 @@
       transform: scale(0.93);
     }
 
+    /* Streak & Milestone Strip */
+    .streak-strip {
+      width: min(92vw, 404px);
+      min-height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .combo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 212, 59, 0.16);
+      border: 1px solid rgba(255, 212, 59, 0.45);
+      color: #ffd43b;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .combo-pill.active {
+      opacity: 1;
+    }
+
+    .combo-mini-track {
+      width: 46px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    .combo-mini-fill {
+      width: 100%;
+      height: 100%;
+      background: #ffd43b;
+      transition: width 0.1s linear;
+    }
+
+    .milestone-pill {
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
     /* Surge Meter & Mega Bomb Power-up */
     .surge-bar-wrap {
       width: min(92vw, 404px);
@@ -348,6 +398,17 @@
       padding: 8px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 2px 10px rgba(255, 255, 255, 0.06);
       transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .board-wrap.shake {
+      animation: boardShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes boardShake {
+      10%, 90% { transform: translate3d(-2px, 1px, 0); }
+      20%, 80% { transform: translate3d(3px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+      40%, 60% { transform: translate3d(4px, -1px, 0); }
     }
 
     .grid {
@@ -430,12 +491,12 @@
       left: 50%;
       transform: translate(-50%, -50%);
       pointer-events: none;
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 900;
       color: #ffd43b;
-      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.6s ease;
+      transition: opacity 0.2s ease, transform 0.65s ease;
       z-index: 15;
       white-space: nowrap;
     }
@@ -622,6 +683,16 @@
       </div>
     </div>
 
+    <div class="streak-strip">
+      <div id="combo-pill" class="combo-pill">
+        <span id="combo-label">STREAK x2</span>
+        <div class="combo-mini-track">
+          <div id="combo-mini-fill" class="combo-mini-fill"></div>
+        </div>
+      </div>
+      <div id="milestone-pill" class="milestone-pill">GOAL: 500</div>
+    </div>
+
     <div class="surge-bar-wrap">
       <div class="surge-track" title="Surge Charge">
         <div id="surge-fill" class="surge-fill"></div>
@@ -648,7 +719,6 @@
   </div>
 
   <script>
-    // Safe CrazyGames SDK Bridge (works seamlessly with or without SDK loaded)
     const CrazyBridge = (() => {
       let gameplayActive = false;
 
@@ -725,7 +795,9 @@
     })();
 
     const GRID_SIZE = 8;
-    const SAVE_KEY = "blocky_blast_surge_v1";
+    const SAVE_KEY = "blocky_blast_surge_v2";
+    const MILESTONES = [500, 1000, 2500, 5000, 10000, 20000];
+    const COMBO_WINDOW_MS = 7000;
 
     const PALETTES = [
       { bg: "linear-gradient(145deg, #4dabf7, #1c7ed6)", spark: "#74c0fc" },
@@ -769,6 +841,8 @@
       score: 0,
       best: 0,
       combo: 0,
+      comboDeadline: 0,
+      milestoneIdx: 0,
       surge: 0,
       bombs: 1,
       bombArmed: false,
@@ -815,7 +889,7 @@
         CrazyBridge.gameplayStop();
       } else {
         setMutedByAd(false);
-        if (!homeScreenEl.classList.contains("hidden") && !goModal.classList.contains("open")) {
+        if (homeScreenEl.classList.contains("hidden") && !goModal.classList.contains("open")) {
           CrazyBridge.gameplayStart();
         }
       }
@@ -931,6 +1005,10 @@
     const scoreEl = document.getElementById("score-val");
     const bestEl = document.getElementById("best-val");
     const soundBtn = document.getElementById("sound-btn");
+    const comboPillEl = document.getElementById("combo-pill");
+    const comboLabelEl = document.getElementById("combo-label");
+    const comboMiniFillEl = document.getElementById("combo-mini-fill");
+    const milestonePillEl = document.getElementById("milestone-pill");
     const surgeFillEl = document.getElementById("surge-fill");
     const bombBtnEl = document.getElementById("bomb-btn");
     const bombCountEl = document.getElementById("bomb-count");
@@ -1023,7 +1101,14 @@
       floatingPopEl.classList.remove("show");
       void floatingPopEl.offsetWidth;
       floatingPopEl.classList.add("show");
-      setTimeout(() => floatingPopEl.classList.remove("show"), 620);
+      setTimeout(() => floatingPopEl.classList.remove("show"), 650);
+    }
+
+    function triggerShake() {
+      boardWrapEl.classList.remove("shake");
+      void boardWrapEl.offsetWidth;
+      boardWrapEl.classList.add("shake");
+      setTimeout(() => boardWrapEl.classList.remove("shake"), 300);
     }
 
     function bumpScore() {
@@ -1067,6 +1152,46 @@
       bombBtnEl.classList.toggle("armed", state.bombArmed && state.bombs > 0);
     }
 
+    function renderMilestoneHud() {
+      const nextGoal = MILESTONES[state.milestoneIdx];
+      if (nextGoal) {
+        milestonePillEl.textContent = `GOAL: ${nextGoal}`;
+      } else {
+        milestonePillEl.textContent = `MASTER`;
+      }
+    }
+
+    function checkMilestones() {
+      let reachedAny = false;
+      while (state.milestoneIdx < MILESTONES.length && state.score >= MILESTONES[state.milestoneIdx]) {
+        const hitGoal = MILESTONES[state.milestoneIdx];
+        state.milestoneIdx += 1;
+        state.surge = Math.min(100, state.surge + 20);
+        reachedAny = true;
+        showPop(`🏆 ${hitGoal} GOAL!`);
+        CrazyBridge.happyTime();
+      }
+      if (reachedAny) renderSurgeHud();
+      renderMilestoneHud();
+    }
+
+    setInterval(() => {
+      if (state.combo <= 0) {
+        comboPillEl.classList.remove("active");
+        return;
+      }
+      const rem = state.comboDeadline - Date.now();
+      if (rem <= 0) {
+        state.combo = 0;
+        state.comboDeadline = 0;
+        comboPillEl.classList.remove("active");
+      } else {
+        comboPillEl.classList.add("active");
+        comboLabelEl.textContent = `STREAK x${state.combo}`;
+        comboMiniFillEl.style.width = `${Math.max(0, Math.min(100, (rem / COMBO_WINDOW_MS) * 100))}%`;
+      }
+    }, 90);
+
     function renderBoard(justPlacedCells = []) {
       const justSet = new Set(justPlacedCells.map(([r, c]) => `${r},${c}`));
       for (let r = 0; r < GRID_SIZE; r++) {
@@ -1093,6 +1218,7 @@
       }
       bestEl.textContent = state.best;
       homeBestValEl.textContent = state.best;
+      checkMilestones();
       renderSurgeHud();
       syncSoundIcons();
     }
@@ -1302,16 +1428,20 @@
 
       const linesCleared = fullRows.length + fullCols.length;
       if (linesCleared > 0) {
-        state.combo += 1;
+        const now = Date.now();
+        state.combo = now <= state.comboDeadline ? state.combo + 1 : 1;
+        state.comboDeadline = now + COMBO_WINDOW_MS;
+
         const comboMult = Math.max(1, state.combo);
         const bonus = linesCleared * 100 * linesCleared * comboMult;
         state.score += bonus;
         addSurge(linesCleared * 35);
         bumpScore();
+        triggerShake();
         vibrate(24);
         playBlastSound(linesCleared, state.combo);
         CrazyBridge.happyTime();
-        showPop(state.combo > 1 ? `+${bonus} • COMBO x${state.combo}!` : `+${bonus}`);
+        showPop(state.combo > 1 ? `+${bonus} • x${state.combo}!` : `+${bonus}`);
 
         for (const key of toClear) {
           const [r, c] = key.split(",").map(Number);
@@ -1322,14 +1452,14 @@
           el.classList.add("blast");
           setTimeout(() => el.classList.remove("blast"), 320);
         }
-      } else {
-        state.combo = 0;
       }
     }
 
     function checkGameOver() {
       if (!hasAnyMove()) {
         CrazyBridge.gameplayStop();
+        state.combo = 0;
+        comboPillEl.classList.remove("active");
         finalScoreEl.textContent = state.score;
         goModal.classList.add("open");
         playGameOverSound();
@@ -1374,7 +1504,6 @@
       dragState = null;
     }
 
-    // 3x3 Mega Bomb Click Handler on Grid
     gridEl.addEventListener("pointerdown", (e) => {
       if (!state.bombArmed || state.bombs <= 0 || goModal.classList.contains("open")) return;
       const targetCell = e.target.closest(".cell");
@@ -1402,6 +1531,7 @@
       const bombPts = 150 + cleared * 25;
       state.score += bombPts;
       bumpScore();
+      triggerShake();
       vibrate(28);
       playBlastSound(2, state.combo + 1);
       CrazyBridge.happyTime();
@@ -1424,9 +1554,12 @@
         state.tray = [randomPiece(), randomPiece(), randomPiece()];
         state.score = 0;
         state.combo = 0;
+        state.comboDeadline = 0;
+        state.milestoneIdx = 0;
         state.surge = 0;
         state.bombs = 1;
         state.bombArmed = false;
+        comboPillEl.classList.remove("active");
         renderBoard();
         renderTray();
         CrazyBridge.gameplayStart();
