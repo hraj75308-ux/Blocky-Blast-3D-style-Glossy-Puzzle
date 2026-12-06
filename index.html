@@ -54,7 +54,6 @@
       transition: background 0.3s ease;
     }
 
-    /* Homepage Screen */
     .home-screen {
       position: fixed;
       inset: 0;
@@ -203,7 +202,6 @@
       font-weight: 600;
     }
 
-    /* Main Game App */
     .app {
       height: 100%;
       max-width: 560px;
@@ -287,7 +285,6 @@
       transform: scale(0.93);
     }
 
-    /* Streak & Milestone Strip */
     .streak-strip {
       width: min(92vw, 404px);
       min-height: 22px;
@@ -337,7 +334,6 @@
       white-space: nowrap;
     }
 
-    /* Surge Meter & Instant 3x3 Bomb */
     .surge-bar-wrap {
       width: min(92vw, 404px);
       display: flex;
@@ -632,7 +628,6 @@
   </style>
 </head>
 <body data-theme="navy">
-  <!-- Homepage Screen -->
   <div id="home-screen" class="home-screen">
     <div class="home-top">
       <div class="home-best-pill">👑 BEST: <span id="home-best-val">0</span></div>
@@ -654,7 +649,7 @@
 
       <div>
         <div class="game-title">BLOCKY SURGE</div>
-        <div class="game-subtitle">Any color clears lines • Tap 3x3 Bomb anytime to blast</div>
+        <div class="game-subtitle">Place all 3 pieces for 3 new ones • Any color clears lines</div>
       </div>
 
       <div class="theme-row">
@@ -669,7 +664,6 @@
     <div class="home-footer-note">Web Audio Ready • CrazyGames SDK Safe</div>
   </div>
 
-  <!-- Main Game -->
   <div class="app">
     <div class="top-bar">
       <div class="crown-box">👑 <span id="best-val">0</span></div>
@@ -798,7 +792,7 @@
     })();
 
     const GRID_SIZE = 8;
-    const SAVE_KEY = "blocky_blast_surge_v3";
+    const SAVE_KEY = "blocky_blast_surge_v4";
     const MILESTONES = [500, 1000, 2500, 5000, 10000, 20000];
     const COMBO_WINDOW_MS = 7000;
 
@@ -827,15 +821,16 @@
       [[1], [1], [1], [1]]
     ];
 
+    // Light starter board so all 3 pieces have plenty of room to be placed
     const STARTER_LAYOUT = [
-      [0, 0, 0, 2, 1, 0, 0, 0],
-      [0, 0, 4, 2, 1, 5, 0, 0],
-      [0, 3, 4, 2, 1, 5, 0, 0],
-      [0, 3, 4, 0, 1, 5, 2, 0],
-      [1, 3, 0, 2, 0, 5, 2, 4],
-      [1, 0, 4, 2, 3, 0, 2, 4],
-      [0, 2, 4, 2, 3, 1, 0, 4],
-      [0, 0, 0, 0, 3, 1, 5, 0]
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 1, 0, 0, 2, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 4, 0, 0, 0, 0, 3, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0]
     ];
 
     let state = {
@@ -1066,9 +1061,13 @@
       return { matrix, colorIndex };
     }
 
-    function refillTrayIfNeeded() {
+    function spawnFreshTray() {
+      state.tray = [randomPiece(), randomPiece(), randomPiece()];
+    }
+
+    function refillTrayIfAllUsed() {
       if (state.tray.every((p) => p === null)) {
-        state.tray = [randomPiece(), randomPiece(), randomPiece()];
+        spawnFreshTray();
       }
     }
 
@@ -1086,7 +1085,6 @@
     }
 
     function hasAnyMove() {
-      if (state.bombs > 0) return true;
       for (const piece of state.tray) {
         if (!piece) continue;
         for (let r = 0; r < GRID_SIZE; r++) {
@@ -1514,7 +1512,7 @@
         playPlaceSound();
         vibrate(10);
         clearCompletedLines();
-        refillTrayIfNeeded();
+        refillTrayIfAllUsed();
         renderBoard(placedCoords);
         renderTray();
         checkGameOver();
@@ -1587,7 +1585,7 @@
       const startFresh = () => {
         goModal.classList.remove("open");
         state.board = createStarterBoard();
-        state.tray = [randomPiece(), randomPiece(), randomPiece()];
+        spawnFreshTray();
         state.score = 0;
         state.combo = 0;
         state.comboDeadline = 0;
