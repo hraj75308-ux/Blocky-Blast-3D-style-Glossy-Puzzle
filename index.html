@@ -34,30 +34,6 @@
     }
   </script>
   <style>
-    :root {
-      --bg-top: #1a2f63;
-      --bg-bot: #0b132b;
-      --panel: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.16);
-      --accent: #39b54a;
-      --accent-dark: #258a34;
-      --text: #ffffff;
-      --muted: #b8c7e8;
-    }
-    body.theme-sunset {
-      --bg-top: #6b2737;
-      --bg-bot: #1e1024;
-      --accent: #ff6b35;
-      --accent-dark: #c94718;
-      --muted: #f3c6b8;
-    }
-    body.theme-emerald {
-      --bg-top: #134e4a;
-      --bg-bot: #061c1d;
-      --accent: #10b981;
-      --accent-dark: #047857;
-      --muted: #a7f3d0;
-    }
     * {
       box-sizing: border-box;
       margin: 0;
@@ -69,163 +45,83 @@
     body {
       min-height: 100vh;
       font-family: "Segoe UI", Arial, sans-serif;
-      background: radial-gradient(circle at 50% 15%, var(--bg-top), var(--bg-bot) 75%);
-      color: var(--text);
+      background: radial-gradient(circle at 50% 18%, #1d356b, #091024 78%);
+      color: #ffffff;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 16px;
+      padding: 16px 14px 12px;
       overflow: hidden;
     }
     .top-bar {
       width: 100%;
-      max-width: 440px;
+      max-width: 410px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       z-index: 5;
     }
-    .best-pill {
+    .stat-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-    }
-    .score-pill {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
+      gap: 6px;
+      background: rgba(13, 22, 46, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 8px 14px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 14px;
-      display: none;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
     .icon-btn {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.72);
-      color: #fff;
-      font-size: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(24, 38, 72, 0.82);
+      color: #ffffff;
+      font-size: 17px;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
-    .screen {
+    .game-wrap {
       width: 100%;
-      max-width: 440px;
-      flex: 1;
+      max-width: 390px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-    }
-    #startScreen {
-      text-align: center;
-      gap: 14px;
-    }
-    .gloss-badge {
-      width: 104px;
-      height: 104px;
-      border-radius: 26px;
-      background: linear-gradient(145deg, #27344d, #111827);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.25);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 14px;
-      margin: 0 auto 6px;
-    }
-    .mini-gem {
-      border-radius: 6px;
-      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 3px 6px rgba(0, 0, 0, 0.4);
-    }
-    h1 {
-      font-size: 38px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
-    }
-    .subtitle {
-      font-size: 13px;
-      color: var(--muted);
-      max-width: 340px;
-    }
-    .themes {
-      display: flex;
-      gap: 10px;
-      margin: 6px 0 10px;
-    }
-    .theme-btn {
-      padding: 7px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.55);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .theme-btn.active {
-      background: #fff;
-      color: #0f172a;
-      border-color: #fff;
-    }
-    .play-btn {
-      width: 210px;
-      padding: 15px 24px;
-      border: none;
-      border-radius: 16px;
-      background: linear-gradient(180deg, var(--accent), var(--accent-dark));
-      color: #fff;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.4);
-    }
-    .play-btn:active {
-      transform: translateY(2px);
-    }
-    #gameScreen {
-      display: none;
-      width: 100%;
       gap: 16px;
+      margin: auto 0;
     }
     canvas#board {
       width: 100%;
-      max-width: 360px;
+      max-width: 356px;
       aspect-ratio: 1 / 1;
-      background: rgba(10, 17, 34, 0.78);
-      border: 2px solid var(--border);
+      background: rgba(11, 18, 37, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.13);
       border-radius: 18px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
     }
-    .dock {
+    .dock-panel {
       width: 100%;
-      max-width: 360px;
-      min-height: 92px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      max-width: 356px;
+      min-height: 96px;
+      background: rgba(16, 26, 52, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: space-around;
-      padding: 8px;
+      padding: 10px 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
     }
     .piece-slot {
-      width: 92px;
+      flex: 1;
       height: 76px;
       display: grid;
       place-items: center;
@@ -233,22 +129,21 @@
     }
     .footer-note {
       font-size: 11.5px;
-      color: var(--muted);
-      opacity: 0.85;
+      color: rgba(190, 206, 238, 0.75);
       text-align: center;
-      z-index: 5;
+      letter-spacing: 0.2px;
     }
     #dragGhost {
       position: fixed;
       pointer-events: none;
       z-index: 50;
       display: none;
-      transform: translate(-50%, -80%);
+      transform: translate(-50%, -85%);
     }
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 10, 22, 0.84);
+      background: rgba(6, 11, 24, 0.86);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -258,69 +153,76 @@
       text-align: center;
       padding: 20px;
     }
+    .retry-btn {
+      padding: 13px 28px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #39b54a, #238732);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body>
   <div class="top-bar">
-    <div class="best-pill">👑 BEST: <span id="bestVal">0</span></div>
-    <div class="score-pill" id="scoreBox">SCORE: <span id="scoreVal">0</span></div>
+    <div class="stat-pill">👑 BEST: <span id="bestVal">0</span></div>
+    <div class="stat-pill">SCORE: <span id="scoreVal">0</span></div>
     <button class="icon-btn" id="soundBtn" aria-label="Sound">🔊</button>
   </div>
 
-  <div class="screen" id="startScreen">
-    <div class="gloss-badge">
-      <div class="mini-gem" style="background:#ef4444"></div>
-      <div class="mini-gem" style="background:#f97316"></div>
-      <div class="mini-gem" style="background:#22c55e"></div>
-      <div class="mini-gem" style="background:#3b82f6"></div>
-      <div class="mini-gem" style="background:#eab308"></div>
-      <div class="mini-gem" style="background:#a855f7"></div>
-      <div class="mini-gem" style="background:#10b981"></div>
-      <div class="mini-gem" style="background:#06b6d4"></div>
-      <div class="mini-gem" style="background:#f43f5e"></div>
-    </div>
-    <h1>BLOCKY SURGE</h1>
-    <p class="subtitle">Place all 3 pieces for 3 new ones • Any color clears lines</p>
-    <div class="themes">
-      <button class="theme-btn active" data-theme="">Navy</button>
-      <button class="theme-btn" data-theme="theme-sunset">Sunset</button>
-      <button class="theme-btn" data-theme="theme-emerald">Emerald</button>
-    </div>
-    <button class="play-btn" id="playBtn">PLAY</button>
-  </div>
-
-  <div class="screen" id="gameScreen">
+  <div class="game-wrap">
     <canvas id="board" width="360" height="360"></canvas>
-    <div class="dock" id="dock"></div>
+    <div class="dock-panel" id="dock"></div>
   </div>
 
   <canvas id="dragGhost" width="160" height="160"></canvas>
 
   <div class="overlay" id="overOverlay">
-    <h2>GAME OVER</h2>
-    <p id="finalScoreText">Score: 0</p>
-    <button class="play-btn" id="retryBtn">PLAY AGAIN</button>
+    <h2 style="font-size:28px;">NO MOVES LEFT</h2>
+    <p id="finalScoreText" style="font-size:17px;color:#cbd5e1;">Score: 0</p>
+    <button class="retry-btn" id="retryBtn">PLAY AGAIN</button>
   </div>
 
   <div class="footer-note">Web Audio Ready • GameMonetize SDK Ready</div>
 
   <script>
     const GRID = 8;
-    const COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"];
-    const SHAPES = [
-      [[1]],
-      [[1, 1]],
-      [[1], [1]],
-      [[1, 1, 1]],
-      [[1], [1], [1]],
-      [[1, 1], [1, 1]],
-      [[1, 1, 1], [0, 1, 0]],
-      [[1, 0], [1, 0], [1, 1]],
-      [[0, 1], [0, 1], [1, 1]],
-      [[1, 1, 0], [0, 1, 1]]
+    const COLORS = {
+      cyan: "#14b8d4",
+      purple: "#9b5de5",
+      yellow: "#f5b700",
+      red: "#ef4444",
+      green: "#22c55e",
+      blue: "#3b82f6"
+    };
+    const COLOR_LIST = Object.values(COLORS);
+
+    // 6 pre-filled starter block clusters on the 8x8 board
+    const STARTER_CLUSTERS = [
+      { r: 1, c: 1, color: COLORS.cyan, shape: [[1, 1], [0, 1]] },
+      { r: 2, c: 2, color: COLORS.cyan, shape: [[1], [1]] },
+      { r: 1, c: 4, color: COLORS.purple, shape: [[1], [1], [1]] },
+      { r: 3, c: 3, color: COLORS.cyan, shape: [[1], [1]] },
+      { r: 4, c: 1, color: COLORS.yellow, shape: [[1, 1], [1, 1]] },
+      { r: 5, c: 5, color: COLORS.blue, shape: [[1, 1], [1, 0]] }
     ];
 
-    let grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
+    const DOCK_SHAPES = [
+      [[1, 1, 1]],
+      [[1, 1, 1], [0, 1, 0]],
+      [[1, 1], [1, 1]],
+      [[1, 0], [1, 0], [1, 1]],
+      [[0, 1], [0, 1], [1, 1]],
+      [[1, 1, 0], [0, 1, 1]],
+      [[1], [1], [1]],
+      [[1, 1]]
+    ];
+
+    let grid = [];
     let dockPieces = [null, null, null];
     let score = 0;
     let best = Number(localStorage.getItem("blocky_surge_best") || 0);
@@ -330,9 +232,6 @@
 
     const bestEl = document.getElementById("bestVal");
     const scoreEl = document.getElementById("scoreVal");
-    const scoreBox = document.getElementById("scoreBox");
-    const startScreen = document.getElementById("startScreen");
-    const gameScreen = document.getElementById("gameScreen");
     const dockEl = document.getElementById("dock");
     const boardCanvas = document.getElementById("board");
     const bCtx = boardCanvas.getContext("2d");
@@ -343,7 +242,7 @@
 
     bestEl.textContent = best;
 
-    function playTone(freq, duration = 0.09, type = "triangle") {
+    function playTone(freq, duration = 0.08, type = "triangle") {
       if (!soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -361,34 +260,42 @@
       } catch (e) {}
     }
 
-    document.querySelectorAll(".theme-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.body.className = btn.dataset.theme;
-      });
-    });
-
     soundBtn.addEventListener("click", () => {
       soundOn = !soundOn;
       soundBtn.textContent = soundOn ? "🔊" : "🔇";
-      playTone(soundOn ? 620 : 240, 0.08, "sine");
+      playTone(soundOn ? 640 : 240, 0.08, "sine");
     });
 
-    function drawGlossCell(ctx, x, y, size, color, alpha = 1) {
+    function drawGlossBlock(ctx, x, y, size, color, alpha = 1) {
       ctx.save();
       ctx.globalAlpha = alpha;
       const pad = 2;
       const s = size - pad * 2;
-      ctx.fillStyle = color;
+      const rx = x + pad;
+      const ry = y + pad;
+      const rad = Math.max(5, size * 0.16);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
       ctx.beginPath();
-      ctx.roundRect(x + pad, y + pad, s, s, 6);
+      ctx.roundRect(rx, ry + 2, s, s, rad);
       ctx.fill();
 
-      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.roundRect(x + pad + 2, y + pad + 2, s - 4, s * 0.38, 4);
+      ctx.roundRect(rx, ry, s, s, rad);
       ctx.fill();
+
+      const grad = ctx.createLinearGradient(rx, ry, rx, ry + s * 0.55);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+      grad.addColorStop(1, "rgba(255, 255, 255, 0.04)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(rx + 2, ry + 2, s - 4, s * 0.46, Math.max(3, rad - 2));
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx + 1, ry + 1, s - 2, s - 2);
       ctx.restore();
     }
 
@@ -398,13 +305,13 @@
 
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
-          bCtx.fillStyle = "rgba(255,255,255,0.04)";
+          bCtx.fillStyle = "rgba(255, 255, 255, 0.035)";
           bCtx.beginPath();
           bCtx.roundRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4, 6);
           bCtx.fill();
 
           if (grid[r][c]) {
-            drawGlossCell(bCtx, c * cell, r * cell, cell, grid[r][c]);
+            drawGlossBlock(bCtx, c * cell, r * cell, cell, grid[r][c]);
           }
         }
       }
@@ -413,7 +320,7 @@
         for (let r = 0; r < preview.shape.length; r++) {
           for (let c = 0; c < preview.shape[r].length; c++) {
             if (preview.shape[r][c]) {
-              drawGlossCell(bCtx, (preview.col + c) * cell, (preview.row + r) * cell, cell, preview.color, 0.45);
+              drawGlossBlock(bCtx, (preview.col + c) * cell, (preview.row + r) * cell, cell, preview.color, 0.45);
             }
           }
         }
@@ -421,8 +328,8 @@
     }
 
     function randomPiece() {
-      const matrix = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const matrix = DOCK_SHAPES[Math.floor(Math.random() * DOCK_SHAPES.length)];
+      const color = COLOR_LIST[Math.floor(Math.random() * COLOR_LIST.length)];
       return { matrix, color };
     }
 
@@ -440,13 +347,13 @@
         slot.className = "piece-slot";
         if (piece) {
           const mini = document.createElement("canvas");
-          const s = 16;
+          const s = 15;
           mini.width = piece.matrix[0].length * s;
           mini.height = piece.matrix.length * s;
           const mCtx = mini.getContext("2d");
           piece.matrix.forEach((row, r) => {
             row.forEach((val, c) => {
-              if (val) drawGlossCell(mCtx, c * s, r * s, s, piece.color);
+              if (val) drawGlossBlock(mCtx, c * s, r * s, s, piece.color);
             });
           });
           slot.appendChild(mini);
@@ -490,7 +397,7 @@
       gCtx.clearRect(0, 0, ghostCanvas.width, ghostCanvas.height);
       piece.matrix.forEach((row, r) => {
         row.forEach((val, c) => {
-          if (val) drawGlossCell(gCtx, c * s, r * s, s, piece.color, 0.92);
+          if (val) drawGlossBlock(gCtx, c * s, r * s, s, piece.color, 0.94);
         });
       });
       ghostCanvas.style.display = "block";
@@ -511,18 +418,18 @@
       const { row, col } = getTargetCell(clientX, clientY, piece.matrix);
 
       if (canPlace(piece.matrix, row, col)) {
-        let placedBlocks = 0;
+        let placed = 0;
         for (let r = 0; r < piece.matrix.length; r++) {
           for (let c = 0; c < piece.matrix[r].length; c++) {
             if (piece.matrix[r][c]) {
               grid[row + r][col + c] = piece.color;
-              placedBlocks++;
+              placed++;
             }
           }
         }
-        score += placedBlocks * 10;
+        score += placed * 10;
         dockPieces[idx] = null;
-        playTone(440, 0.08, "triangle");
+        playTone(450, 0.08, "triangle");
         clearLines();
         updateScore();
         refillDock();
@@ -543,14 +450,14 @@
       for (let c = 0; c < GRID; c++) {
         if (grid.every(row => row[c] !== null)) fullCols.push(c);
       }
-      const clearedCount = fullRows.length + fullCols.length;
-      if (clearedCount > 0) {
+      const lines = fullRows.length + fullCols.length;
+      if (lines > 0) {
         fullRows.forEach(r => grid[r].fill(null));
         fullCols.forEach(c => {
           for (let r = 0; r < GRID; r++) grid[r][c] = null;
         });
-        score += clearedCount * 100;
-        playTone(740, 0.14, "sine");
+        score += lines * 120;
+        playTone(760, 0.14, "sine");
       }
     }
 
@@ -579,31 +486,41 @@
       if (!hasAnyMove()) {
         document.getElementById("finalScoreText").textContent = "Score: " + score;
         overOverlay.style.display = "flex";
-        playTone(190, 0.25, "sawtooth");
+        playTone(190, 0.24, "sawtooth");
         triggerGMAd();
       }
     }
 
-    function startNewGame() {
+    function initGame(showAd = false) {
       grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
-      dockPieces = [null, null, null];
+      STARTER_CLUSTERS.forEach(item => {
+        item.shape.forEach((row, r) => {
+          row.forEach((val, c) => {
+            if (val && item.r + r < GRID && item.c + c < GRID) {
+              grid[item.r + r][item.c + c] = item.color;
+            }
+          });
+        });
+      });
+
       score = 0;
       updateScore();
       overOverlay.style.display = "none";
-      startScreen.style.display = "none";
-      gameScreen.style.display = "flex";
-      scoreBox.style.display = "inline-flex";
-      refillDock();
+      dockPieces = [
+        { matrix: [[1, 1, 1]], color: COLORS.red },
+        { matrix: [[1, 1, 1], [0, 1, 0]], color: COLORS.green },
+        randomPiece()
+      ];
+      renderDock();
       drawBoard();
-      playTone(520, 0.1, "triangle");
-      triggerGMAd();
+      if (showAd) triggerGMAd();
     }
 
     window.addEventListener("pointermove", e => moveDrag(e.clientX, e.clientY));
     window.addEventListener("pointerup", e => endDrag(e.clientX, e.clientY));
-    document.getElementById("playBtn").addEventListener("click", startNewGame);
-    document.getElementById("retryBtn").addEventListener("click", startNewGame);
-    drawBoard();
+    document.getElementById("retryBtn").addEventListener("click", () => initGame(true));
+
+    initGame(false);
   </script>
 </body>
 </html>
