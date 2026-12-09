@@ -3,38 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Blocky Blast Surge</title>
+  <title>BLOCKY SURGE</title>
+  <script>
+    window.SDK_OPTIONS = {
+      gameId: "s1yath5iflnryim7dcvcw4q8ib5q1dsl",
+      onEvent: function (event) {
+        if (event.name === "SDK_GAME_PAUSE") {
+          if (typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "running") {
+            audioCtx.suspend();
+          }
+        }
+        if (event.name === "SDK_GAME_RESUME") {
+          if (typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+        }
+      }
+    };
+    (function (a, b, c) {
+      var d = a.getElementsByTagName(b)[0];
+      a.getElementById(c) || (a = a.createElement(b), a.id = c, a.src = "https://html5.api.gamemonetize.com/sdk.js", d.parentNode.insertBefore(a, d));
+    })(document, "script", "gamemonetize-sdk");
+
+    function triggerGMAd() {
+      try {
+        if (typeof sdk !== "undefined" && typeof sdk.showBanner === "function") {
+          sdk.showBanner();
+        }
+      } catch (e) {}
+    }
+  </script>
   <style>
     :root {
-      --bg-top: #2f4991;
-      --bg-mid: #162142;
-      --bg-bot: #0c1224;
-      --board-bg: #172344;
-      --board-border: #2d4278;
-      --cell-empty: #101933;
-      --accent: #ffd43b;
+      --bg-top: #1a2f63;
+      --bg-bot: #0b132b;
+      --panel: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --accent: #39b54a;
+      --accent-dark: #258a34;
+      --text: #ffffff;
+      --muted: #b8c7e8;
     }
-
-    body[data-theme="sunset"] {
-      --bg-top: #7c2d12;
-      --bg-mid: #3b1428;
-      --bg-bot: #160914;
-      --board-bg: #2b1329;
-      --board-border: #6e2749;
-      --cell-empty: #1c0b1b;
-      --accent: #ff922b;
+    body.theme-sunset {
+      --bg-top: #6b2737;
+      --bg-bot: #1e1024;
+      --accent: #ff6b35;
+      --accent-dark: #c94718;
+      --muted: #f3c6b8;
     }
-
-    body[data-theme="emerald"] {
-      --bg-top: #14532d;
-      --bg-mid: #0f2926;
-      --bg-bot: #071314;
-      --board-bg: #102e2c;
-      --board-border: #23645d;
-      --cell-empty: #091c1b;
-      --accent: #63e6be;
+    body.theme-emerald {
+      --bg-top: #134e4a;
+      --bg-bot: #061c1d;
+      --accent: #10b981;
+      --accent-dark: #047857;
+      --muted: #a7f3d0;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -42,769 +65,248 @@
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     }
-
-    html, body {
-      width: 100%;
-      height: 100%;
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at 50% 15%, var(--bg-top), var(--bg-bot) 75%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 10%, var(--bg-top) 0%, var(--bg-mid) 62%, var(--bg-bot) 100%);
-      color: #ffffff;
-      transition: background 0.3s ease;
     }
-
-    .home-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: radial-gradient(circle at 50% 15%, var(--bg-top) 0%, var(--bg-mid) 65%, var(--bg-bot) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 22px 20px 30px;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .home-screen.hidden {
-      opacity: 0;
-      transform: scale(1.04);
-      pointer-events: none;
-    }
-
-    .home-top {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .home-best-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1.5px solid rgba(255, 212, 59, 0.5);
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--accent);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    }
-
-    .home-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 16px;
-    }
-
-    .logo-showcase {
-      display: grid;
-      grid-template-columns: repeat(3, 36px);
-      grid-template-rows: repeat(3, 36px);
-      gap: 6px;
-      padding: 12px;
-      border-radius: 22px;
-      background: rgba(12, 18, 36, 0.68);
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48);
-    }
-
-    .logo-tile {
-      border-radius: 8px;
-      box-shadow:
-        inset 0 3px 3px rgba(255, 255, 255, 0.5),
-        inset 0 -3px 3px rgba(0, 0, 0, 0.35),
-        0 4px 8px rgba(0, 0, 0, 0.35);
-      animation: floatTile 2.4s ease-in-out infinite;
-    }
-
-    .logo-tile:nth-child(2n) { animation-delay: 0.3s; }
-    .logo-tile:nth-child(3n) { animation-delay: 0.6s; }
-
-    @keyframes floatTile {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-
-    .game-title {
-      font-size: clamp(32px, 8vw, 46px);
-      font-weight: 900;
-      letter-spacing: 1px;
-      line-height: 1.05;
-      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 55%, #93c5fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
-    }
-
-    .game-subtitle {
-      font-size: 13px;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    .theme-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .theme-chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .theme-chip.active {
-      background: #ffffff;
-      color: #0f172a;
-      border-color: #ffffff;
-    }
-
-    .play-cta {
-      width: min(82vw, 276px);
-      padding: 15px 24px;
-      border: none;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #51cf66 0%, #2f9e44 100%);
-      color: #ffffff;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 1.2px;
-      cursor: pointer;
-      box-shadow: 0 7px 0 #1b5e28, 0 16px 28px rgba(0, 0, 0, 0.45);
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
-      transition: transform 0.1s ease, filter 0.15s ease;
-    }
-
-    .play-cta:active {
-      transform: translateY(4px);
-      box-shadow: 0 3px 0 #1b5e28, 0 8px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    .home-footer-note {
-      font-size: 12px;
-      color: #94a3b8;
-      font-weight: 600;
-    }
-
-    .app {
-      height: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 10px 16px 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
     .top-bar {
       width: 100%;
+      max-width: 440px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      z-index: 5;
     }
-
-    .crown-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 7px 12px;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--accent);
-    }
-
-    .score-center {
-      text-align: center;
-    }
-
-    .score-num {
-      font-size: clamp(30px, 6.5vw, 42px);
-      font-weight: 900;
-      line-height: 1;
-      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-      transition: transform 0.15s ease;
-    }
-
-    .score-num.bump {
-      transform: scale(1.15);
-      color: var(--accent);
-    }
-
-    .best-sub {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .controls-right {
-      display: flex;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.09);
-      color: #ffffff;
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
+    .best-pill {
       display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+    }
+    .score-pill {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      display: none;
+    }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.72);
+      color: #fff;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    .screen {
+      width: 100%;
+      max-width: 440px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: transform 0.1s ease, background 0.15s ease;
     }
-
-    .icon-btn:active {
-      transform: scale(0.93);
+    #startScreen {
+      text-align: center;
+      gap: 14px;
     }
-
-    .streak-strip {
-      width: min(92vw, 404px);
-      min-height: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-
-    .combo-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 212, 59, 0.16);
-      border: 1px solid rgba(255, 212, 59, 0.45);
-      color: #ffd43b;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .combo-pill.active {
-      opacity: 1;
-    }
-
-    .combo-mini-track {
-      width: 46px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.4);
-      overflow: hidden;
-    }
-
-    .combo-mini-fill {
-      width: 100%;
-      height: 100%;
-      background: #ffd43b;
-      transition: width 0.1s linear;
-    }
-
-    .milestone-pill {
-      color: #93c5fd;
-      white-space: nowrap;
-    }
-
-    .surge-bar-wrap {
-      width: min(92vw, 404px);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .surge-track {
-      flex: 1;
-      height: 12px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.38);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      overflow: hidden;
-      position: relative;
-    }
-
-    .surge-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #38d9a9, #ffd43b, #ff6b6b);
-      transition: width 0.25s ease;
-    }
-
-    .bomb-btn {
-      padding: 6px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 212, 59, 0.55);
-      background: linear-gradient(180deg, rgba(255, 212, 59, 0.24), rgba(240, 140, 0, 0.2));
-      color: #ffe066;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
-      transition: transform 0.1s ease, opacity 0.2s ease;
-    }
-
-    .bomb-btn:active:not(:disabled) {
-      transform: scale(0.92);
-    }
-
-    .bomb-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .board-wrap {
-      position: relative;
-      width: min(88vw, 392px);
-      aspect-ratio: 1 / 1;
-      background: var(--board-bg);
-      border: 3px solid var(--board-border);
-      border-radius: 18px;
-      padding: 8px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 2px 10px rgba(255, 255, 255, 0.06);
-      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.2s ease;
-    }
-
-    .board-wrap.celebrate {
-      box-shadow: 0 0 28px rgba(255, 212, 59, 0.7), 0 18px 40px rgba(0, 0, 0, 0.55);
-    }
-
-    .board-wrap.shake {
-      animation: boardShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes boardShake {
-      10%, 90% { transform: translate3d(-2px, 1px, 0); }
-      20%, 80% { transform: translate3d(3px, -2px, 0); }
-      30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
-      40%, 60% { transform: translate3d(4px, -1px, 0); }
-    }
-
-    .grid {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      grid-template-rows: repeat(8, 1fr);
-      gap: 5px;
-    }
-
-    .cell {
-      border-radius: 8px;
-      background: var(--cell-empty);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
-      transition: transform 0.12s ease, filter 0.12s ease, opacity 0.15s ease, box-shadow 0.12s ease;
-      position: relative;
-    }
-
-    .cell.filled {
-      box-shadow:
-        inset 0 3px 4px rgba(255, 255, 255, 0.45),
-        inset 0 -3px 4px rgba(0, 0, 0, 0.35),
-        0 3px 8px rgba(0, 0, 0, 0.35);
-    }
-
-    .cell.pop-in {
-      animation: placeBounce 0.2s cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
-
-    @keyframes placeBounce {
-      0% { transform: scale(0.65); }
-      100% { transform: scale(1); }
-    }
-
-    .cell.preview {
-      filter: brightness(1.28);
-      transform: scale(0.96);
-      outline: 2px dashed rgba(255, 255, 255, 0.8);
-    }
-
-    .cell.line-ready {
-      filter: brightness(1.45) saturate(1.25);
-      box-shadow: 0 0 12px rgba(255, 212, 59, 0.85), inset 0 0 8px rgba(255, 255, 255, 0.75);
-      transform: scale(1.02);
-    }
-
-    .cell.preview-invalid {
-      outline: 2px dashed rgba(255, 107, 107, 0.8);
-      filter: brightness(0.82);
-    }
-
-    .cell.blast {
-      animation: popBlast 0.3s ease forwards;
-    }
-
-    @keyframes popBlast {
-      0% { transform: scale(1.18); filter: brightness(2.1); }
-      100% { transform: scale(0.12); opacity: 0; }
-    }
-
-    .spark {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 12;
-      animation: sparkFly 0.5s ease-out forwards;
-    }
-
-    @keyframes sparkFly {
-      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
-    }
-
-    .floating-pop {
-      position: absolute;
-      top: 46%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      font-size: 24px;
-      font-weight: 900;
-      color: #ffd43b;
-      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
-      opacity: 0;
-      transition: opacity 0.2s ease, transform 0.65s ease;
-      z-index: 15;
-      white-space: nowrap;
-    }
-
-    .floating-pop.show {
-      opacity: 1;
-      transform: translate(-50%, -98%);
-    }
-
-    .tray {
-      width: 100%;
-      min-height: 104px;
+    .gloss-badge {
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #27344d, #111827);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.25);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 8px 10px;
+      gap: 6px;
+      padding: 14px;
+      margin: 0 auto 6px;
     }
-
-    .piece-slot {
-      height: 86px;
+    .mini-gem {
+      border-radius: 6px;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 340px;
+    }
+    .themes {
+      display: flex;
+      gap: 10px;
+      margin: 6px 0 10px;
+    }
+    .theme-btn {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn.active {
+      background: #fff;
+      color: #0f172a;
+      border-color: #fff;
+    }
+    .play-btn {
+      width: 210px;
+      padding: 15px 24px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    }
+    .play-btn:active {
+      transform: translateY(2px);
+    }
+    #gameScreen {
+      display: none;
+      width: 100%;
+      gap: 16px;
+    }
+    canvas#board {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      background: rgba(10, 17, 34, 0.78);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+    .dock {
+      width: 100%;
+      max-width: 360px;
+      min-height: 92px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-around;
+      padding: 8px;
+    }
+    .piece-slot {
+      width: 92px;
+      height: 76px;
+      display: grid;
+      place-items: center;
       cursor: grab;
     }
-
-    .piece-slot.used {
-      pointer-events: none;
-      opacity: 0;
+    .footer-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      opacity: 0.85;
+      text-align: center;
+      z-index: 5;
     }
-
-    .mini-grid {
-      display: grid;
-      gap: 3px;
-      pointer-events: none;
-    }
-
-    .mini-cell {
-      width: 17px;
-      height: 17px;
-      border-radius: 5px;
-    }
-
-    .mini-cell.empty {
-      background: transparent;
-    }
-
-    .mini-cell.solid {
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.45),
-        inset 0 -2px 3px rgba(0, 0, 0, 0.35),
-        0 2px 5px rgba(0, 0, 0, 0.3);
-    }
-
-    .drag-ghost {
+    #dragGhost {
       position: fixed;
       pointer-events: none;
       z-index: 50;
-      transform: translate(-50%, -115%);
       display: none;
-      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
+      transform: translate(-50%, -80%);
     }
-
-    .drag-ghost .mini-cell {
-      width: var(--ghost-cell, 38px);
-      height: var(--ghost-cell, 38px);
-      border-radius: 8px;
-    }
-
-    .modal-backdrop {
+    .overlay {
       position: fixed;
       inset: 0;
-      z-index: 80;
-      background: rgba(7, 11, 24, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 10, 22, 0.84);
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: min(92vw, 360px);
-      background: #182342;
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      border-radius: 22px;
-      padding: 24px 20px;
+      gap: 14px;
+      z-index: 40;
       text-align: center;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
-    }
-
-    .modal-title {
-      font-size: 24px;
-      font-weight: 900;
-      color: #ffd43b;
-      margin-bottom: 8px;
-    }
-
-    .modal-text {
-      font-size: 14px;
-      color: #cbd5e1;
-      margin-bottom: 18px;
-    }
-
-    .primary-btn {
-      width: 100%;
-      padding: 12px 18px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(180deg, #ffbe3b 0%, #f08c00 100%);
-      color: #141b33;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #a85b00;
-    }
-
-    .primary-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #a85b00;
+      padding: 20px;
     }
   </style>
 </head>
-<body data-theme="navy">
-  <div id="home-screen" class="home-screen">
-    <div class="home-top">
-      <div class="home-best-pill">👑 BEST: <span id="home-best-val">0</span></div>
-      <button id="home-sound-btn" class="icon-btn" title="Sound">🔊</button>
-    </div>
-
-    <div class="home-hero">
-      <div class="logo-showcase" aria-hidden="true">
-        <div class="logo-tile" style="background:linear-gradient(145deg,#ff6b6b,#e03131)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#ffd43b,#f08c00)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#69db7c,#2f9e44)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#4dabf7,#1c7ed6)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#ffd43b,#f08c00)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#da77f2,#9c36b5)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#38d9a9,#0ca678)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#4dabf7,#1c7ed6)"></div>
-        <div class="logo-tile" style="background:linear-gradient(145deg,#ff6b6b,#e03131)"></div>
-      </div>
-
-      <div>
-        <div class="game-title">BLOCKY SURGE</div>
-        <div class="game-subtitle">Place all 3 pieces for 3 new ones • Any color clears lines</div>
-      </div>
-
-      <div class="theme-row">
-        <button class="theme-chip active" data-theme="navy">Navy</button>
-        <button class="theme-chip" data-theme="sunset">Sunset</button>
-        <button class="theme-chip" data-theme="emerald">Emerald</button>
-      </div>
-
-      <button id="start-play-btn" class="play-cta">PLAY</button>
-    </div>
-
-    <div class="home-footer-note">Web Audio Ready • CrazyGames SDK Safe</div>
+<body>
+  <div class="top-bar">
+    <div class="best-pill">👑 BEST: <span id="bestVal">0</span></div>
+    <div class="score-pill" id="scoreBox">SCORE: <span id="scoreVal">0</span></div>
+    <button class="icon-btn" id="soundBtn" aria-label="Sound">🔊</button>
   </div>
 
-  <div class="app">
-    <div class="top-bar">
-      <div class="crown-box">👑 <span id="best-val">0</span></div>
-
-      <div class="score-center">
-        <div id="score-val" class="score-num">0</div>
-        <div class="best-sub">SCORE</div>
-      </div>
-
-      <div class="controls-right">
-        <button id="home-btn" class="icon-btn" title="Home">🏠</button>
-        <button id="sound-btn" class="icon-btn" title="Sound">🔊</button>
-        <button id="restart-btn" class="icon-btn" title="Restart">↻</button>
-      </div>
+  <div class="screen" id="startScreen">
+    <div class="gloss-badge">
+      <div class="mini-gem" style="background:#ef4444"></div>
+      <div class="mini-gem" style="background:#f97316"></div>
+      <div class="mini-gem" style="background:#22c55e"></div>
+      <div class="mini-gem" style="background:#3b82f6"></div>
+      <div class="mini-gem" style="background:#eab308"></div>
+      <div class="mini-gem" style="background:#a855f7"></div>
+      <div class="mini-gem" style="background:#10b981"></div>
+      <div class="mini-gem" style="background:#06b6d4"></div>
+      <div class="mini-gem" style="background:#f43f5e"></div>
     </div>
-
-    <div class="streak-strip">
-      <div id="combo-pill" class="combo-pill">
-        <span id="combo-label">STREAK x2</span>
-        <div class="combo-mini-track">
-          <div id="combo-mini-fill" class="combo-mini-fill"></div>
-        </div>
-      </div>
-      <div id="milestone-pill" class="milestone-pill">GOAL: 500</div>
+    <h1>BLOCKY SURGE</h1>
+    <p class="subtitle">Place all 3 pieces for 3 new ones • Any color clears lines</p>
+    <div class="themes">
+      <button class="theme-btn active" data-theme="">Navy</button>
+      <button class="theme-btn" data-theme="theme-sunset">Sunset</button>
+      <button class="theme-btn" data-theme="theme-emerald">Emerald</button>
     </div>
-
-    <div class="surge-bar-wrap">
-      <div class="surge-track" title="Surge Charge">
-        <div id="surge-fill" class="surge-fill"></div>
-      </div>
-      <button id="bomb-btn" class="bomb-btn" disabled>💣 3x3 (<span id="bomb-count">0</span>)</button>
-    </div>
-
-    <div id="board-wrap" class="board-wrap">
-      <div id="grid" class="grid"></div>
-      <div id="floating-pop" class="floating-pop">+100</div>
-    </div>
-
-    <div id="tray" class="tray"></div>
+    <button class="play-btn" id="playBtn">PLAY</button>
   </div>
 
-  <div id="drag-ghost" class="drag-ghost"></div>
-
-  <div id="gameover-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-title">No Moves Left!</div>
-      <div class="modal-text">Final Score: <strong id="final-score">0</strong></div>
-      <button id="play-again-btn" class="primary-btn">Play Again</button>
-    </div>
+  <div class="screen" id="gameScreen">
+    <canvas id="board" width="360" height="360"></canvas>
+    <div class="dock" id="dock"></div>
   </div>
+
+  <canvas id="dragGhost" width="160" height="160"></canvas>
+
+  <div class="overlay" id="overOverlay">
+    <h2>GAME OVER</h2>
+    <p id="finalScoreText">Score: 0</p>
+    <button class="play-btn" id="retryBtn">PLAY AGAIN</button>
+  </div>
+
+  <div class="footer-note">Web Audio Ready • GameMonetize SDK Ready</div>
 
   <script>
-    const CrazyBridge = (() => {
-      let gameplayActive = false;
-
-      function sdkGame() {
-        return window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game
-          ? window.CrazyGames.SDK.game
-          : null;
-      }
-
-      function sdkAd() {
-        return window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad
-          ? window.CrazyGames.SDK.ad
-          : null;
-      }
-
-      function gameplayStart() {
-        if (gameplayActive) return;
-        gameplayActive = true;
-        try {
-          const g = sdkGame();
-          if (g && typeof g.gameplayStart === "function") g.gameplayStart();
-        } catch {}
-      }
-
-      function gameplayStop() {
-        if (!gameplayActive) return;
-        gameplayActive = false;
-        try {
-          const g = sdkGame();
-          if (g && typeof g.gameplayStop === "function") g.gameplayStop();
-        } catch {}
-      }
-
-      function happyTime() {
-        try {
-          const g = sdkGame();
-          if (g && typeof g.happyTime === "function") g.happyTime();
-        } catch {}
-      }
-
-      function showMidgameAd(onDone) {
-        const ad = sdkAd();
-        if (!ad || typeof ad.requestAd !== "function") {
-          if (typeof onDone === "function") onDone();
-          return;
-        }
-        const wasActive = gameplayActive;
-        gameplayStop();
-        setMutedByAd(true);
-        try {
-          ad.requestAd("midgame", {
-            adFinished: () => {
-              setMutedByAd(false);
-              if (wasActive) gameplayStart();
-              if (typeof onDone === "function") onDone();
-            },
-            adError: () => {
-              setMutedByAd(false);
-              if (wasActive) gameplayStart();
-              if (typeof onDone === "function") onDone();
-            },
-            adStarted: () => {
-              setMutedByAd(true);
-            }
-          });
-        } catch {
-          setMutedByAd(false);
-          if (wasActive) gameplayStart();
-          if (typeof onDone === "function") onDone();
-        }
-      }
-
-      return { gameplayStart, gameplayStop, happyTime, showMidgameAd };
-    })();
-
-    const GRID_SIZE = 8;
-    const SAVE_KEY = "blocky_blast_surge_v4";
-    const MILESTONES = [500, 1000, 2500, 5000, 10000, 20000];
-    const COMBO_WINDOW_MS = 7000;
-
-    const PALETTES = [
-      { bg: "linear-gradient(145deg, #4dabf7, #1c7ed6)", spark: "#74c0fc" },
-      { bg: "linear-gradient(145deg, #69db7c, #2f9e44)", spark: "#8ce99a" },
-      { bg: "linear-gradient(145deg, #ffd43b, #f08c00)", spark: "#ffe066" },
-      { bg: "linear-gradient(145deg, #da77f2, #9c36b5)", spark: "#eebefa" },
-      { bg: "linear-gradient(145deg, #ff6b6b, #e03131)", spark: "#ffa8a8" },
-      { bg: "linear-gradient(145deg, #38d9a9, #0ca678)", spark: "#63e6be" }
-    ];
-
+    const GRID = 8;
+    const COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7"];
     const SHAPES = [
       [[1]],
       [[1, 1]],
@@ -812,283 +314,260 @@
       [[1, 1, 1]],
       [[1], [1], [1]],
       [[1, 1], [1, 1]],
+      [[1, 1, 1], [0, 1, 0]],
       [[1, 0], [1, 0], [1, 1]],
       [[0, 1], [0, 1], [1, 1]],
-      [[1, 1, 1], [0, 1, 0]],
-      [[1, 1, 0], [0, 1, 1]],
-      [[0, 1, 1], [1, 1, 0]],
-      [[1, 1, 1, 1]],
-      [[1], [1], [1], [1]]
+      [[1, 1, 0], [0, 1, 1]]
     ];
 
-    // Light starter board so all 3 pieces have plenty of room to be placed
-    const STARTER_LAYOUT = [
-      [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 1, 0, 0, 2, 0, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 4, 0, 0, 0, 0, 3, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0]
-    ];
-
-    let state = {
-      board: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
-      tray: [null, null, null],
-      score: 0,
-      best: 0,
-      combo: 0,
-      comboDeadline: 0,
-      milestoneIdx: 0,
-      surge: 0,
-      bombs: 1,
-      theme: "navy",
-      sound: true
-    };
-
-    let mutedBySystem = false;
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-      if (saved) {
-        if (typeof saved.best === "number") state.best = saved.best;
-        if (typeof saved.sound === "boolean") state.sound = saved.sound;
-        if (typeof saved.theme === "string") state.theme = saved.theme;
-      }
-    } catch {}
-
+    let grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
+    let dockPieces = [null, null, null];
+    let score = 0;
+    let best = Number(localStorage.getItem("blocky_surge_best") || 0);
+    let soundOn = true;
     let audioCtx = null;
-    function getAudio() {
-      if (!state.sound || mutedBySystem) return null;
+    let activeDrag = null;
+
+    const bestEl = document.getElementById("bestVal");
+    const scoreEl = document.getElementById("scoreVal");
+    const scoreBox = document.getElementById("scoreBox");
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const dockEl = document.getElementById("dock");
+    const boardCanvas = document.getElementById("board");
+    const bCtx = boardCanvas.getContext("2d");
+    const ghostCanvas = document.getElementById("dragGhost");
+    const gCtx = ghostCanvas.getContext("2d");
+    const overOverlay = document.getElementById("overOverlay");
+    const soundBtn = document.getElementById("soundBtn");
+
+    bestEl.textContent = best;
+
+    function playTone(freq, duration = 0.09, type = "triangle") {
+      if (!soundOn) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        return audioCtx;
-      } catch {
-        return null;
-      }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
     }
 
-    function setMutedByAd(mute) {
-      mutedBySystem = mute;
-      if (audioCtx && typeof audioCtx.suspend === "function" && typeof audioCtx.resume === "function") {
-        if (mute) audioCtx.suspend().catch(() => {});
-        else if (state.sound) audioCtx.resume().catch(() => {});
-      }
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        setMutedByAd(true);
-        CrazyBridge.gameplayStop();
-      } else {
-        setMutedByAd(false);
-        if (homeScreenEl.classList.contains("hidden") && !goModal.classList.contains("open")) {
-          CrazyBridge.gameplayStart();
-        }
-      }
+    document.querySelectorAll(".theme-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".theme-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.body.className = btn.dataset.theme;
+      });
     });
 
-    function vibrate(ms = 12) {
-      try {
-        if (navigator.vibrate) navigator.vibrate(ms);
-      } catch {}
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "🔊" : "🔇";
+      playTone(soundOn ? 620 : 240, 0.08, "sine");
+    });
+
+    function drawGlossCell(ctx, x, y, size, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const pad = 2;
+      const s = size - pad * 2;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x + pad, y + pad, s, s, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.roundRect(x + pad + 2, y + pad + 2, s - 4, s * 0.38, 4);
+      ctx.fill();
+      ctx.restore();
     }
 
-    function playPickupSound() {
-      const ctx = getAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.07);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.08);
-    }
+    function drawBoard(preview = null) {
+      const cell = boardCanvas.width / GRID;
+      bCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
 
-    function playPlaceSound() {
-      const ctx = getAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(240, now);
-      osc.frequency.exponentialRampToValueAtTime(460, now + 0.09);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.11);
-    }
+      for (let r = 0; r < GRID; r++) {
+        for (let c = 0; c < GRID; c++) {
+          bCtx.fillStyle = "rgba(255,255,255,0.04)";
+          bCtx.beginPath();
+          bCtx.roundRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4, 6);
+          bCtx.fill();
 
-    function playBlastSound(linesCleared, combo) {
-      const ctx = getAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const pitchBoost = 1 + Math.min(combo, 6) * 0.06;
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5].map((n) => n * pitchBoost);
-      const count = Math.min(notes.length, 2 + linesCleared);
-      for (let i = 0; i < count; i++) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = i % 2 === 0 ? "triangle" : "sine";
-        const startAt = now + i * 0.045;
-        osc.frequency.setValueAtTime(notes[i], startAt);
-        gain.gain.setValueAtTime(0.12, startAt);
-        gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.25);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(startAt);
-        osc.stop(startAt + 0.26);
+          if (grid[r][c]) {
+            drawGlossCell(bCtx, c * cell, r * cell, cell, grid[r][c]);
+          }
+        }
       }
-    }
 
-    function playGameOverSound() {
-      const ctx = getAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [330, 277, 220].forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        const t = now + idx * 0.12;
-        osc.frequency.setValueAtTime(f, t);
-        gain.gain.setValueAtTime(0.07, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.23);
-      });
-    }
-
-    function playStartSound() {
-      const ctx = getAudio();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [440, 587.33, 880].forEach((f, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        const t = now + i * 0.055;
-        osc.frequency.setValueAtTime(f, t);
-        gain.gain.setValueAtTime(0.09, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.15);
-      });
-    }
-
-    const homeScreenEl = document.getElementById("home-screen");
-    const homeBestValEl = document.getElementById("home-best-val");
-    const homeSoundBtn = document.getElementById("home-sound-btn");
-    const boardWrapEl = document.getElementById("board-wrap");
-    const gridEl = document.getElementById("grid");
-    const trayEl = document.getElementById("tray");
-    const ghostEl = document.getElementById("drag-ghost");
-    const scoreEl = document.getElementById("score-val");
-    const bestEl = document.getElementById("best-val");
-    const soundBtn = document.getElementById("sound-btn");
-    const comboPillEl = document.getElementById("combo-pill");
-    const comboLabelEl = document.getElementById("combo-label");
-    const comboMiniFillEl = document.getElementById("combo-mini-fill");
-    const milestonePillEl = document.getElementById("milestone-pill");
-    const surgeFillEl = document.getElementById("surge-fill");
-    const bombBtnEl = document.getElementById("bomb-btn");
-    const bombCountEl = document.getElementById("bomb-count");
-    const floatingPopEl = document.getElementById("floating-pop");
-    const goModal = document.getElementById("gameover-modal");
-    const finalScoreEl = document.getElementById("final-score");
-
-    const cellEls = [];
-    for (let r = 0; r < GRID_SIZE; r++) {
-      const rowCells = [];
-      for (let c = 0; c < GRID_SIZE; c++) {
-        const div = document.createElement("div");
-        div.className = "cell";
-        div.dataset.r = r;
-        div.dataset.c = c;
-        gridEl.appendChild(div);
-        rowCells.push(div);
+      if (preview && canPlace(preview.shape, preview.row, preview.col)) {
+        for (let r = 0; r < preview.shape.length; r++) {
+          for (let c = 0; c < preview.shape[r].length; c++) {
+            if (preview.shape[r][c]) {
+              drawGlossCell(bCtx, (preview.col + c) * cell, (preview.row + r) * cell, cell, preview.color, 0.45);
+            }
+          }
+        }
       }
-      cellEls.push(rowCells);
-    }
-
-    function applyTheme(theme) {
-      state.theme = theme;
-      document.body.setAttribute("data-theme", theme);
-      document.querySelectorAll(".theme-chip").forEach((chip) => {
-        chip.classList.toggle("active", chip.dataset.theme === theme);
-      });
-      saveProgress();
-    }
-
-    function createStarterBoard() {
-      return STARTER_LAYOUT.map((row) =>
-        row.map((cell) => {
-          if (!cell) return null;
-          return (cell - 1 + Math.floor(Math.random() * 2)) % PALETTES.length;
-        })
-      );
-    }
-
-    function saveProgress() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({
-          best: state.best,
-          sound: state.sound,
-          theme: state.theme
-        }));
-      } catch {}
     }
 
     function randomPiece() {
       const matrix = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-      const colorIndex = Math.floor(Math.random() * PALETTES.length);
-      return { matrix, colorIndex };
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      return { matrix, color };
     }
 
-    function spawnFreshTray() {
-      state.tray = [randomPiece(), randomPiece(), randomPiece()];
-    }
-
-    function refillTrayIfAllUsed() {
-      if (state.tray.every((p) => p === null)) {
-        spawnFreshTray();
+    function refillDock() {
+      if (dockPieces.every(p => p === null)) {
+        dockPieces = [randomPiece(), randomPiece(), randomPiece()];
       }
+      renderDock();
     }
 
-    function canPlace(matrix, startR, startC) {
-      for (let r = 0; r < matrix.length; r++) {
-        for (let c = 0; c < matrix[r].length; c++) {
-          if (!matrix[r][c]) continue;
-          const nr = startR + r;
-          const nc = startC + c;
-          if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) return false;
-          if (state.board[nr][nc] !== null) return false;
+    function renderDock() {
+      dockEl.innerHTML = "";
+      dockPieces.forEach((piece, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "piece-slot";
+        if (piece) {
+          const mini = document.createElement("canvas");
+          const s = 16;
+          mini.width = piece.matrix[0].length * s;
+          mini.height = piece.matrix.length * s;
+          const mCtx = mini.getContext("2d");
+          piece.matrix.forEach((row, r) => {
+            row.forEach((val, c) => {
+              if (val) drawGlossCell(mCtx, c * s, r * s, s, piece.color);
+            });
+          });
+          slot.appendChild(mini);
+          slot.addEventListener("pointerdown", e => startDrag(e, idx));
+        }
+        dockEl.appendChild(slot);
+      });
+    }
+
+    function canPlace(shape, row, col) {
+      if (row < 0 || col < 0) return false;
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[r].length; c++) {
+          if (shape[r][c]) {
+            const nr = row + r;
+            const nc = col + c;
+            if (nr >= GRID || nc >= GRID || grid[nr][nc]) return false;
+          }
         }
       }
       return true;
     }
 
+    function getTargetCell(clientX, clientY, shape) {
+      const rect = boardCanvas.getBoundingClientRect();
+      const cell = rect.width / GRID;
+      const adjY = clientY - cell * 1.4;
+      const col = Math.round((clientX - rect.left - (shape[0].length * cell) / 2) / cell);
+      const row = Math.round((adjY - rect.top - (shape.length * cell) / 2) / cell);
+      return { row, col };
+    }
+
+    function startDrag(e, idx) {
+      const piece = dockPieces[idx];
+      if (!piece) return;
+      activeDrag = { idx, piece };
+
+      const s = 28;
+      ghostCanvas.width = piece.matrix[0].length * s;
+      ghostCanvas.height = piece.matrix.length * s;
+      gCtx.clearRect(0, 0, ghostCanvas.width, ghostCanvas.height);
+      piece.matrix.forEach((row, r) => {
+        row.forEach((val, c) => {
+          if (val) drawGlossCell(gCtx, c * s, r * s, s, piece.color, 0.92);
+        });
+      });
+      ghostCanvas.style.display = "block";
+      moveDrag(e.clientX, e.clientY);
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!activeDrag) return;
+      ghostCanvas.style.left = clientX + "px";
+      ghostCanvas.style.top = clientY + "px";
+      const { row, col } = getTargetCell(clientX, clientY, activeDrag.piece.matrix);
+      drawBoard({ shape: activeDrag.piece.matrix, color: activeDrag.piece.color, row, col });
+    }
+
+    function endDrag(clientX, clientY) {
+      if (!activeDrag) return;
+      const { idx, piece } = activeDrag;
+      const { row, col } = getTargetCell(clientX, clientY, piece.matrix);
+
+      if (canPlace(piece.matrix, row, col)) {
+        let placedBlocks = 0;
+        for (let r = 0; r < piece.matrix.length; r++) {
+          for (let c = 0; c < piece.matrix[r].length; c++) {
+            if (piece.matrix[r][c]) {
+              grid[row + r][col + c] = piece.color;
+              placedBlocks++;
+            }
+          }
+        }
+        score += placedBlocks * 10;
+        dockPieces[idx] = null;
+        playTone(440, 0.08, "triangle");
+        clearLines();
+        updateScore();
+        refillDock();
+        checkGameOver();
+      }
+
+      activeDrag = null;
+      ghostCanvas.style.display = "none";
+      drawBoard();
+    }
+
+    function clearLines() {
+      const fullRows = [];
+      const fullCols = [];
+      for (let r = 0; r < GRID; r++) {
+        if (grid[r].every(cell => cell !== null)) fullRows.push(r);
+      }
+      for (let c = 0; c < GRID; c++) {
+        if (grid.every(row => row[c] !== null)) fullCols.push(c);
+      }
+      const clearedCount = fullRows.length + fullCols.length;
+      if (clearedCount > 0) {
+        fullRows.forEach(r => grid[r].fill(null));
+        fullCols.forEach(c => {
+          for (let r = 0; r < GRID; r++) grid[r][c] = null;
+        });
+        score += clearedCount * 100;
+        playTone(740, 0.14, "sine");
+      }
+    }
+
+    function updateScore() {
+      scoreEl.textContent = score;
+      if (score > best) {
+        best = score;
+        bestEl.textContent = best;
+        localStorage.setItem("blocky_surge_best", best);
+      }
+    }
+
     function hasAnyMove() {
-      for (const piece of state.tray) {
+      for (const piece of dockPieces) {
         if (!piece) continue;
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
+        for (let r = 0; r < GRID; r++) {
+          for (let c = 0; c < GRID; c++) {
             if (canPlace(piece.matrix, r, c)) return true;
           }
         }
@@ -1096,554 +575,35 @@
       return false;
     }
 
-    function showPop(text) {
-      floatingPopEl.textContent = text;
-      floatingPopEl.classList.remove("show");
-      void floatingPopEl.offsetWidth;
-      floatingPopEl.classList.add("show");
-      setTimeout(() => floatingPopEl.classList.remove("show"), 650);
-    }
-
-    function triggerCelebration(linesCleared) {
-      boardWrapEl.classList.remove("celebrate");
-      void boardWrapEl.offsetWidth;
-      boardWrapEl.classList.add("celebrate");
-      setTimeout(() => boardWrapEl.classList.remove("celebrate"), 360);
-
-      const confettiColors = ["#ffd43b", "#ff6b6b", "#69db7c", "#4dabf7", "#da77f2"];
-      const burstCount = Math.min(24, 10 + linesCleared * 5);
-      for (let i = 0; i < burstCount; i++) {
-        const angle = (Math.PI * 2 * i) / burstCount;
-        const dist = 45 + Math.random() * 65;
-        const spark = document.createElement("div");
-        spark.className = "spark";
-        spark.style.left = "50%";
-        spark.style.top = "45%";
-        spark.style.background = confettiColors[i % confettiColors.length];
-        spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-        spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
-        boardWrapEl.appendChild(spark);
-        setTimeout(() => spark.remove(), 520);
-      }
-    }
-
-    function triggerShake() {
-      boardWrapEl.classList.remove("shake");
-      void boardWrapEl.offsetWidth;
-      boardWrapEl.classList.add("shake");
-      setTimeout(() => boardWrapEl.classList.remove("shake"), 300);
-    }
-
-    function bumpScore() {
-      scoreEl.classList.remove("bump");
-      void scoreEl.offsetWidth;
-      scoreEl.classList.add("bump");
-      setTimeout(() => scoreEl.classList.remove("bump"), 180);
-    }
-
-    function spawnSparksAtCell(r, c, color) {
-      const rect = cellEls[r][c].getBoundingClientRect();
-      const wrapRect = boardWrapEl.getBoundingClientRect();
-      const cx = rect.left - wrapRect.left + rect.width / 2;
-      const cy = rect.top - wrapRect.top + rect.height / 2;
-
-      for (let i = 0; i < 4; i++) {
-        const angle = (Math.PI * 2 * i) / 4 + Math.random() * 0.6;
-        const dist = 22 + Math.random() * 22;
-        const spark = document.createElement("div");
-        spark.className = "spark";
-        spark.style.left = `${cx}px`;
-        spark.style.top = `${cy}px`;
-        spark.style.background = color;
-        spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-        spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
-        boardWrapEl.appendChild(spark);
-        setTimeout(() => spark.remove(), 500);
-      }
-    }
-
-    function syncSoundIcons() {
-      const icon = state.sound ? "🔊" : "🔇";
-      soundBtn.textContent = icon;
-      homeSoundBtn.textContent = icon;
-    }
-
-    function renderSurgeHud() {
-      surgeFillEl.style.width = `${Math.min(100, state.surge)}%`;
-      bombCountEl.textContent = state.bombs;
-      bombBtnEl.disabled = state.bombs <= 0;
-    }
-
-    function renderMilestoneHud() {
-      const nextGoal = MILESTONES[state.milestoneIdx];
-      milestonePillEl.textContent = nextGoal ? `GOAL: ${nextGoal}` : `MASTER`;
-    }
-
-    function checkMilestones() {
-      let reachedAny = false;
-      while (state.milestoneIdx < MILESTONES.length && state.score >= MILESTONES[state.milestoneIdx]) {
-        const hitGoal = MILESTONES[state.milestoneIdx];
-        state.milestoneIdx += 1;
-        state.surge = Math.min(100, state.surge + 20);
-        reachedAny = true;
-        showPop(`🏆 ${hitGoal} GOAL!`);
-        CrazyBridge.happyTime();
-      }
-      if (reachedAny) renderSurgeHud();
-      renderMilestoneHud();
-    }
-
-    setInterval(() => {
-      if (state.combo <= 0) {
-        comboPillEl.classList.remove("active");
-        return;
-      }
-      const rem = state.comboDeadline - Date.now();
-      if (rem <= 0) {
-        state.combo = 0;
-        state.comboDeadline = 0;
-        comboPillEl.classList.remove("active");
-      } else {
-        comboPillEl.classList.add("active");
-        comboLabelEl.textContent = `STREAK x${state.combo}`;
-        comboMiniFillEl.style.width = `${Math.max(0, Math.min(100, (rem / COMBO_WINDOW_MS) * 100))}%`;
-      }
-    }, 90);
-
-    function renderBoard(justPlacedCells = []) {
-      const justSet = new Set(justPlacedCells.map(([r, c]) => `${r},${c}`));
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          const el = cellEls[r][c];
-          const val = state.board[r][c];
-          el.classList.remove("preview", "preview-invalid", "line-ready", "pop-in");
-          if (val !== null) {
-            el.classList.add("filled");
-            el.style.background = PALETTES[val].bg;
-            if (justSet.has(`${r},${c}`)) {
-              el.classList.add("pop-in");
-            }
-          } else {
-            el.classList.remove("filled");
-            el.style.background = "var(--cell-empty)";
-          }
-        }
-      }
-      scoreEl.textContent = state.score;
-      if (state.score > state.best) {
-        state.best = state.score;
-        saveProgress();
-      }
-      bestEl.textContent = state.best;
-      homeBestValEl.textContent = state.best;
-      checkMilestones();
-      renderSurgeHud();
-      syncSoundIcons();
-    }
-
-    function buildMiniGrid(piece, cellPx = 17) {
-      const mini = document.createElement("div");
-      mini.className = "mini-grid";
-      const rows = piece.matrix.length;
-      const cols = piece.matrix[0].length;
-      mini.style.gridTemplateColumns = `repeat(${cols}, ${cellPx}px)`;
-      mini.style.gridTemplateRows = `repeat(${rows}, ${cellPx}px)`;
-      const pal = PALETTES[piece.colorIndex];
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const cell = document.createElement("div");
-          if (piece.matrix[r][c]) {
-            cell.className = "mini-cell solid";
-            cell.style.background = pal.bg;
-          } else {
-            cell.className = "mini-cell empty";
-          }
-          mini.appendChild(cell);
-        }
-      }
-      return mini;
-    }
-
-    let dragState = null;
-
-    function renderTray() {
-      trayEl.innerHTML = "";
-      state.tray.forEach((piece, idx) => {
-        const slot = document.createElement("div");
-        slot.className = "piece-slot";
-        if (!piece) {
-          slot.classList.add("used");
-          trayEl.appendChild(slot);
-          return;
-        }
-        const mini = buildMiniGrid(piece, 17);
-        slot.appendChild(mini);
-
-        slot.addEventListener("pointerdown", (e) => {
-          if (!piece || goModal.classList.contains("open")) return;
-          slot.setPointerCapture(e.pointerId);
-          playPickupSound();
-
-          const rect = gridEl.getBoundingClientRect();
-          const cellSize = rect.width / GRID_SIZE;
-          const ghostCellPx = Math.floor(cellSize * 0.92);
-          ghostEl.style.setProperty("--ghost-cell", `${ghostCellPx}px`);
-          ghostEl.innerHTML = "";
-          ghostEl.appendChild(buildMiniGrid(piece, ghostCellPx));
-          ghostEl.style.display = "block";
-          ghostEl.style.left = `${e.clientX}px`;
-          ghostEl.style.top = `${e.clientY}px`;
-          slot.style.opacity = "0.25";
-
-          dragState = { slotIndex: idx, piece, x: e.clientX, y: e.clientY, slotEl: slot };
-          updatePreview(e.clientX, e.clientY);
-        });
-
-        slot.addEventListener("pointermove", (e) => {
-          if (!dragState || dragState.slotIndex !== idx) return;
-          dragState.x = e.clientX;
-          dragState.y = e.clientY;
-          ghostEl.style.left = `${e.clientX}px`;
-          ghostEl.style.top = `${e.clientY}px`;
-          updatePreview(e.clientX, e.clientY);
-        });
-
-        slot.addEventListener("pointerup", (e) => {
-          if (!dragState || dragState.slotIndex !== idx) return;
-          finishDrag(e.clientX, e.clientY);
-        });
-
-        slot.addEventListener("pointercancel", () => {
-          if (!dragState || dragState.slotIndex !== idx) return;
-          cancelDrag();
-        });
-
-        trayEl.appendChild(slot);
-      });
-    }
-
-    function computeAnchor(clientX, clientY, piece) {
-      const rect = gridEl.getBoundingClientRect();
-      const liftedY = clientY - rect.width * 0.14;
-      const colFloat = ((clientX - rect.left) / rect.width) * GRID_SIZE;
-      const rowFloat = ((liftedY - rect.top) / rect.width) * GRID_SIZE;
-      const startC = Math.round(colFloat - piece.matrix[0].length / 2);
-      const startR = Math.round(rowFloat - piece.matrix.length / 2);
-      return { startR, startC };
-    }
-
-    function clearPreviewMarks() {
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          cellEls[r][c].classList.remove("preview", "preview-invalid", "line-ready");
-        }
-      }
-    }
-
-    function updatePreview(clientX, clientY) {
-      clearPreviewMarks();
-      if (!dragState) return;
-      const { matrix, colorIndex } = dragState.piece;
-      const { startR, startC } = computeAnchor(clientX, clientY, dragState.piece);
-      const valid = canPlace(matrix, startR, startC);
-
-      for (let r = 0; r < matrix.length; r++) {
-        for (let c = 0; c < matrix[r].length; c++) {
-          if (!matrix[r][c]) continue;
-          const nr = startR + r;
-          const nc = startC + c;
-          if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
-            const el = cellEls[nr][nc];
-            el.classList.add(valid ? "preview" : "preview-invalid");
-            if (valid && state.board[nr][nc] === null) {
-              el.style.background = PALETTES[colorIndex].bg;
-            }
-          }
-        }
-      }
-
-      if (valid) {
-        const temp = state.board.map((row) => [...row]);
-        for (let r = 0; r < matrix.length; r++) {
-          for (let c = 0; c < matrix[r].length; c++) {
-            if (matrix[r][c]) temp[startR + r][startC + c] = colorIndex;
-          }
-        }
-        for (let r = 0; r < GRID_SIZE; r++) {
-          if (temp[r].every((v) => v !== null)) {
-            for (let c = 0; c < GRID_SIZE; c++) cellEls[r][c].classList.add("line-ready");
-          }
-        }
-        for (let c = 0; c < GRID_SIZE; c++) {
-          let full = true;
-          for (let r = 0; r < GRID_SIZE; r++) {
-            if (temp[r][c] === null) {
-              full = false;
-              break;
-            }
-          }
-          if (full) {
-            for (let r = 0; r < GRID_SIZE; r++) cellEls[r][c].classList.add("line-ready");
-          }
-        }
-      }
-
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          if (state.board[r][c] === null && !cellEls[r][c].classList.contains("preview")) {
-            cellEls[r][c].style.background = "var(--cell-empty)";
-          }
-        }
-      }
-    }
-
-    function cancelDrag() {
-      clearPreviewMarks();
-      renderBoard();
-      ghostEl.style.display = "none";
-      if (dragState && dragState.slotEl) dragState.slotEl.style.opacity = "1";
-      dragState = null;
-    }
-
-    function addSurge(amount) {
-      state.surge += amount;
-      while (state.surge >= 100) {
-        state.surge -= 100;
-        state.bombs += 1;
-        CrazyBridge.happyTime();
-      }
-      renderSurgeHud();
-    }
-
-    function clearCompletedLines() {
-      const fullRows = [];
-      const fullCols = [];
-
-      for (let r = 0; r < GRID_SIZE; r++) {
-        if (state.board[r].every((v) => v !== null)) fullRows.push(r);
-      }
-      for (let c = 0; c < GRID_SIZE; c++) {
-        let full = true;
-        for (let r = 0; r < GRID_SIZE; r++) {
-          if (state.board[r][c] === null) {
-            full = false;
-            break;
-          }
-        }
-        if (full) fullCols.push(c);
-      }
-
-      const toClear = new Set();
-      for (const r of fullRows) {
-        for (let c = 0; c < GRID_SIZE; c++) toClear.add(`${r},${c}`);
-      }
-      for (const c of fullCols) {
-        for (let r = 0; r < GRID_SIZE; r++) toClear.add(`${r},${c}`);
-      }
-
-      const linesCleared = fullRows.length + fullCols.length;
-      if (linesCleared > 0) {
-        const now = Date.now();
-        state.combo = now <= state.comboDeadline ? state.combo + 1 : 1;
-        state.comboDeadline = now + COMBO_WINDOW_MS;
-
-        const comboMult = Math.max(1, state.combo);
-        const bonus = linesCleared * 100 * linesCleared * comboMult;
-        state.score += bonus;
-        addSurge(linesCleared * 35);
-        bumpScore();
-        triggerCelebration(linesCleared);
-        triggerShake();
-        vibrate(24);
-        playBlastSound(linesCleared, state.combo);
-        CrazyBridge.happyTime();
-
-        const tag = linesCleared > 1 ? `MEGA x${linesCleared}! +${bonus}` :
-                    state.combo > 1 ? `STREAK x${state.combo}! +${bonus}` : `CLEAN! +${bonus}`;
-        showPop(tag);
-
-        for (const key of toClear) {
-          const [r, c] = key.split(",").map(Number);
-          const colorIdx = state.board[r][c] ?? 2;
-          spawnSparksAtCell(r, c, PALETTES[colorIdx].spark);
-          state.board[r][c] = null;
-          const el = cellEls[r][c];
-          el.classList.add("blast");
-          setTimeout(() => el.classList.remove("blast"), 320);
-        }
-      }
-    }
-
     function checkGameOver() {
       if (!hasAnyMove()) {
-        CrazyBridge.gameplayStop();
-        state.combo = 0;
-        comboPillEl.classList.remove("active");
-        finalScoreEl.textContent = state.score;
-        goModal.classList.add("open");
-        playGameOverSound();
+        document.getElementById("finalScoreText").textContent = "Score: " + score;
+        overOverlay.style.display = "flex";
+        playTone(190, 0.25, "sawtooth");
+        triggerGMAd();
       }
     }
 
-    function finishDrag(clientX, clientY) {
-      if (!dragState) return;
-      const { slotIndex, piece, slotEl } = dragState;
-      const { startR, startC } = computeAnchor(clientX, clientY, piece);
-
-      ghostEl.style.display = "none";
-      clearPreviewMarks();
-
-      if (canPlace(piece.matrix, startR, startC)) {
-        const placedCoords = [];
-        for (let r = 0; r < piece.matrix.length; r++) {
-          for (let c = 0; c < piece.matrix[r].length; c++) {
-            if (piece.matrix[r][c]) {
-              const nr = startR + r;
-              const nc = startC + c;
-              state.board[nr][nc] = piece.colorIndex;
-              placedCoords.push([nr, nc]);
-            }
-          }
-        }
-        state.score += placedCoords.length * 10;
-        addSurge(placedCoords.length * 4);
-        state.tray[slotIndex] = null;
-        playPlaceSound();
-        vibrate(10);
-        clearCompletedLines();
-        refillTrayIfAllUsed();
-        renderBoard(placedCoords);
-        renderTray();
-        checkGameOver();
-      } else {
-        renderBoard();
-        slotEl.style.opacity = "1";
-      }
-
-      dragState = null;
+    function startNewGame() {
+      grid = Array.from({ length: GRID }, () => Array(GRID).fill(null));
+      dockPieces = [null, null, null];
+      score = 0;
+      updateScore();
+      overOverlay.style.display = "none";
+      startScreen.style.display = "none";
+      gameScreen.style.display = "flex";
+      scoreBox.style.display = "inline-flex";
+      refillDock();
+      drawBoard();
+      playTone(520, 0.1, "triangle");
+      triggerGMAd();
     }
 
-    function findBest3x3Center() {
-      let bestR = 3;
-      let bestC = 3;
-      let bestCount = -1;
-
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
-          let filledCount = 0;
-          for (let rr = r - 1; rr <= r + 1; rr++) {
-            for (let cc = c - 1; cc <= c + 1; cc++) {
-              if (rr >= 0 && rr < GRID_SIZE && cc >= 0 && cc < GRID_SIZE) {
-                if (state.board[rr][cc] !== null) filledCount++;
-              }
-            }
-          }
-          if (filledCount > bestCount) {
-            bestCount = filledCount;
-            bestR = r;
-            bestC = c;
-          }
-        }
-      }
-      return { bestR, bestC };
-    }
-
-    bombBtnEl.addEventListener("click", () => {
-      if (state.bombs <= 0 || goModal.classList.contains("open")) return;
-      state.bombs -= 1;
-      const { bestR, bestC } = findBest3x3Center();
-      let cleared = 0;
-
-      for (let r = bestR - 1; r <= bestR + 1; r++) {
-        for (let c = bestC - 1; c <= bestC + 1; c++) {
-          if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
-            if (state.board[r][c] !== null) cleared++;
-            spawnSparksAtCell(r, c, "#ffd43b");
-            state.board[r][c] = null;
-            const el = cellEls[r][c];
-            el.classList.add("blast");
-            setTimeout(() => el.classList.remove("blast"), 320);
-          }
-        }
-      }
-
-      const bombPts = 150 + cleared * 25;
-      state.score += bombPts;
-      bumpScore();
-      triggerCelebration(2);
-      triggerShake();
-      vibrate(28);
-      playBlastSound(2, state.combo + 1);
-      CrazyBridge.happyTime();
-      showPop(`💣 BOOM +${bombPts}`);
-      renderBoard();
-      checkGameOver();
-    });
-
-    function restartGame(withAd = false) {
-      const startFresh = () => {
-        goModal.classList.remove("open");
-        state.board = createStarterBoard();
-        spawnFreshTray();
-        state.score = 0;
-        state.combo = 0;
-        state.comboDeadline = 0;
-        state.milestoneIdx = 0;
-        state.surge = 0;
-        state.bombs = 1;
-        comboPillEl.classList.remove("active");
-        renderBoard();
-        renderTray();
-        CrazyBridge.gameplayStart();
-      };
-
-      if (withAd) {
-        CrazyBridge.showMidgameAd(startFresh);
-      } else {
-        startFresh();
-      }
-    }
-
-    function toggleSound() {
-      state.sound = !state.sound;
-      saveProgress();
-      syncSoundIcons();
-      if (state.sound) playPickupSound();
-    }
-
-    document.querySelectorAll(".theme-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        applyTheme(chip.dataset.theme);
-        playPickupSound();
-      });
-    });
-
-    document.getElementById("start-play-btn").addEventListener("click", () => {
-      playStartSound();
-      restartGame(false);
-      homeScreenEl.classList.add("hidden");
-    });
-
-    document.getElementById("home-btn").addEventListener("click", () => {
-      CrazyBridge.gameplayStop();
-      renderBoard();
-      homeScreenEl.classList.remove("hidden");
-    });
-
-    homeSoundBtn.addEventListener("click", toggleSound);
-    soundBtn.addEventListener("click", toggleSound);
-    document.getElementById("restart-btn").addEventListener("click", () => {
-      playStartSound();
-      restartGame(true);
-    });
-    document.getElementById("play-again-btn").addEventListener("click", () => {
-      playStartSound();
-      restartGame(true);
-    });
-
-    applyTheme(state.theme);
-    restartGame(false);
+    window.addEventListener("pointermove", e => moveDrag(e.clientX, e.clientY));
+    window.addEventListener("pointerup", e => endDrag(e.clientX, e.clientY));
+    document.getElementById("playBtn").addEventListener("click", startNewGame);
+    document.getElementById("retryBtn").addEventListener("click", startNewGame);
+    drawBoard();
   </script>
 </body>
 </html>
