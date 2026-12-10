@@ -6,7 +6,7 @@
   <title>BLOCKY SURGE</title>
   <script>
     window.SDK_OPTIONS = {
-      gameId: "s1yath5iflnryim7dcvcw4q8ib5q1dsl",
+      gameId: "mtq073ocok6c3s2wwybp00onz9kelf2u",
       onEvent: function (event) {
         if (event.name === "SDK_GAME_PAUSE") {
           if (typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "running") {
@@ -35,25 +35,25 @@
   </script>
   <style>
     :root {
-      --bg-top: #1a2f63;
-      --bg-bot: #091024;
+      --bg-top: #1d3673;
+      --bg-bot: #070d1e;
       --panel: rgba(255, 255, 255, 0.08);
-      --border: rgba(255, 255, 255, 0.16);
+      --border: rgba(255, 255, 255, 0.18);
       --accent: #39b54a;
-      --accent-dark: #258a34;
+      --accent-dark: #21822f;
       --text: #ffffff;
       --muted: #b8c7e8;
     }
     body.theme-sunset {
-      --bg-top: #6b2737;
-      --bg-bot: #1e1024;
+      --bg-top: #78293b;
+      --bg-bot: #1a0d20;
       --accent: #ff6b35;
-      --accent-dark: #c94718;
+      --accent-dark: #c44112;
       --muted: #f3c6b8;
     }
     body.theme-emerald {
-      --bg-top: #134e4a;
-      --bg-bot: #061c1d;
+      --bg-top: #145852;
+      --bg-bot: #051819;
       --accent: #10b981;
       --accent-dark: #047857;
       --muted: #a7f3d0;
@@ -69,7 +69,7 @@
     body {
       min-height: 100vh;
       font-family: "Segoe UI", Arial, sans-serif;
-      background: radial-gradient(circle at 50% 18%, var(--bg-top), var(--bg-bot) 78%);
+      background: radial-gradient(circle at 50% 16%, var(--bg-top), var(--bg-bot) 78%);
       color: var(--text);
       display: flex;
       flex-direction: column;
@@ -96,44 +96,44 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(13, 22, 46, 0.78);
+      background: rgba(12, 20, 42, 0.82);
       border: 1px solid var(--border);
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
       font-weight: 800;
       font-size: 13px;
-      letter-spacing: 0.4px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.14);
     }
     .score-pill {
       display: none;
     }
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: 1px solid var(--border);
-      background: rgba(24, 38, 72, 0.82);
+      background: rgba(24, 38, 72, 0.86);
       color: #ffffff;
-      font-size: 17px;
+      font-size: 18px;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.18);
     }
     .reset-btn {
       display: none;
-      padding: 0 13px;
-      height: 40px;
+      padding: 0 14px;
+      height: 42px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(24, 38, 72, 0.82);
+      background: rgba(24, 38, 72, 0.86);
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.18);
     }
     .screen {
       width: 100%;
@@ -150,12 +150,12 @@
       gap: 14px;
     }
     .gloss-badge {
-      width: 104px;
-      height: 104px;
+      width: 106px;
+      height: 106px;
       border-radius: 26px;
-      background: linear-gradient(145deg, #27344d, #111827);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.25);
+      background: linear-gradient(145deg, #2b3a58, #101726);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.55), inset 0 2px 6px rgba(255, 255, 255, 0.28);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
@@ -164,13 +164,13 @@
     }
     .mini-gem {
       border-radius: 6px;
-      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 3px 6px rgba(0, 0, 0, 0.4);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.65), 0 3px 6px rgba(0, 0, 0, 0.45);
     }
     h1 {
       font-size: 38px;
       font-weight: 900;
       letter-spacing: 2px;
-      text-shadow: 0 5px 16px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
     }
     .subtitle {
       font-size: 13px;
@@ -186,11 +186,12 @@
       padding: 7px 16px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.6);
       color: #fff;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
     .theme-btn.active {
       background: #fff;
@@ -208,7 +209,7 @@
       font-weight: 900;
       letter-spacing: 1.5px;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.45);
     }
     .play-btn:active {
       transform: translateY(2px);
@@ -222,10 +223,10 @@
       width: 100%;
       max-width: 356px;
       aspect-ratio: 1 / 1;
-      background: rgba(11, 18, 37, 0.85);
-      border: 2px solid var(--border);
+      background: rgba(10, 17, 36, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.16);
       border-radius: 18px;
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.6), inset 0 1px 3px rgba(255, 255, 255, 0.1);
     }
     .dock {
       width: 100%;
@@ -238,6 +239,7 @@
       align-items: center;
       justify-content: space-around;
       padding: 10px 8px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
     }
     .piece-slot {
       flex: 1;
@@ -258,7 +260,7 @@
       letter-spacing: 1px;
       padding: 10px 22px;
       border-radius: 999px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
       opacity: 0;
       pointer-events: none;
       z-index: 45;
@@ -284,7 +286,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 10, 22, 0.85);
+      background: rgba(5, 10, 22, 0.86);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -434,15 +436,15 @@
       const cell = boardCanvas.width / GRID;
       const cx = c * cell + cell / 2;
       const cy = r * cell + cell / 2;
-      for (let i = 0; i < 8; i++) {
-        const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
-        const speed = 1.6 + Math.random() * 2.8;
+      for (let i = 0; i < 10; i++) {
+        const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+        const speed = 1.8 + Math.random() * 3.1;
         particles.push({
           x: cx,
           y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 4 + Math.random() * 4,
+          size: 4.5 + Math.random() * 4.5,
           color: i % 2 === 0 ? color : COLORS[i % COLORS.length],
           alpha: 1
         });
@@ -470,11 +472,11 @@
       const s = size - pad * 2;
       const rx = x + pad;
       const ry = y + pad;
-      const rad = Math.max(5, size * 0.16);
+      const rad = Math.max(5, size * 0.17);
 
-      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.beginPath();
-      ctx.roundRect(rx, ry + 2, s, s, rad);
+      ctx.roundRect(rx, ry + 2.5, s, s, rad);
       ctx.fill();
 
       ctx.fillStyle = color;
@@ -482,13 +484,17 @@
       ctx.roundRect(rx, ry, s, s, rad);
       ctx.fill();
 
-      const grad = ctx.createLinearGradient(rx, ry, rx, ry + s * 0.55);
-      grad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+      const grad = ctx.createLinearGradient(rx, ry, rx, ry + s * 0.62);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.55)");
       grad.addColorStop(1, "rgba(255, 255, 255, 0.04)");
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.roundRect(rx + 2, ry + 2, s - 4, s * 0.46, Math.max(3, rad - 2));
+      ctx.roundRect(rx + 2, ry + 2, s - 4, s * 0.48, Math.max(3, rad - 2));
       ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx + 1, ry + 1, s - 2, s - 2);
       ctx.restore();
     }
 
@@ -498,7 +504,7 @@
 
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
-          bCtx.fillStyle = "rgba(255, 255, 255, 0.035)";
+          bCtx.fillStyle = "rgba(255, 255, 255, 0.04)";
           bCtx.beginPath();
           bCtx.roundRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4, 6);
           bCtx.fill();
@@ -513,18 +519,17 @@
         for (let r = 0; r < preview.shape.length; r++) {
           for (let c = 0; c < preview.shape[r].length; c++) {
             if (preview.shape[r][c]) {
-              drawGlossBlock(bCtx, (preview.col + c) * cell, (preview.row + r) * cell, cell, preview.color, 0.45);
+              drawGlossBlock(bCtx, (preview.col + c) * cell, (preview.row + r) * cell, cell, preview.color, 0.48);
             }
           }
         }
       }
 
-      // Celebration burst particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.alpha -= 0.035;
+        p.alpha -= 0.032;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -609,7 +614,7 @@
       gCtx.clearRect(0, 0, ghostCanvas.width, ghostCanvas.height);
       piece.matrix.forEach((row, r) => {
         row.forEach((val, c) => {
-          if (val) drawGlossBlock(gCtx, c * s, r * s, s, piece.color, 0.94);
+          if (val) drawGlossBlock(gCtx, c * s, r * s, s, piece.color, 0.95);
         });
       });
       ghostCanvas.style.display = "block";
@@ -653,7 +658,6 @@
       drawBoard();
     }
 
-    // Any color block completes a row or column
     function clearLines() {
       const fullRows = [];
       const fullCols = [];
